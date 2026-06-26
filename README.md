@@ -1,4 +1,4 @@
-# Review Slices Codex Skill
+# Review Slices Agent Skill
 
 `review-slices` builds a syntax-highlighted HTML review map from a local Git diff, GitHub pull request, or fetched review ref. It groups change blocks by behavior instead of file order, keeps related tests with the behavior they verify, validates coverage, and renders a self-contained `review.html`.
 
@@ -6,14 +6,16 @@ The generated HTML is interactive: reviewed items collapse, completed slices tur
 
 ## Install
 
-Copy the skill folder into your Codex skills directory:
+This is an agent skill, not a Codex-only skill. Any AI agent/runtime that can read the `SKILL.md` instructions and run the bundled Node scripts can use it.
+
+For Codex, copy the skill folder into your local skills directory:
 
 ```bash
 cp -R skills/review-slices ~/.codex/skills/review-slices
 npm install --prefix ~/.codex/skills/review-slices --ignore-scripts
 ```
 
-Then use it from Codex with:
+Then invoke it from your agent. In Codex, for example:
 
 ```text
 Use $review-slices to group this diff into functional review slices and render the review.
@@ -33,7 +35,7 @@ skills/review-slices/
 tests/review-slices/
 ```
 
-The installable skill lives entirely in `skills/review-slices/`. Tests and repo documentation stay outside the skill folder so Codex only loads the skill payload.
+The installable skill lives entirely in `skills/review-slices/`. Tests and repo documentation stay outside the skill folder so the agent only loads the skill payload.
 
 ## Runtime behavior
 
