@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+
+import { existsSync, unlinkSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
+
+const [reviewDirArg] = process.argv.slice(2);
+if (!reviewDirArg) {
+  console.error('Usage: cleanup-review.mjs <review-slices-directory>');
+  process.exit(1);
+}
+
+const reviewDir = resolve(reviewDirArg);
+if (basename(reviewDir) !== 'review-slices') {
+  console.error(`review-slices: refusing to clean ${reviewDir}; expected a directory named review-slices`);
+  process.exit(1);
+}
+
+const generatedFiles = ['review-input.json', 'review.json'];
+const removed = [];
+
+for (const filename of generatedFiles) {
+  const path = resolve(reviewDir, filename);
+  if (!path.startsWith(`${reviewDir}/`)) {
+    console.error(`review-slices: refusing suspicious cleanup path ${path}`);
+    process.exit(1);
+  }
+  if (existsSync(path)) {
+    unlinkSync(path);
+    removed.push(filename);
+  }
+}
+
+console.log(removed.length ? `Removed generated JSON: ${removed.join(', ')}` : 'No generated JSON files found.');

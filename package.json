@@ -1,0 +1,9 @@
+{
+  "name": "review-slices-skill-repo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/review-slices/test-review-artifact-dir.mjs && node tests/review-slices/test-review-cleanup.mjs && node tests/review-slices/test-review-coverage.mjs && node tests/review-slices/test-review-descriptions.mjs && node tests/review-slices/test-review-head-ref.mjs && node tests/review-slices/test-review-runtime.mjs && node tests/review-slices/test-review-test-grouping.mjs"
+  }
+}
+

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Slices"
+  short_description: "Group diffs into functional review flows"
+  default_prompt: "Use $review-slices to group this diff into functional review slices and render the review."

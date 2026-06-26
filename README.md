@@ -1,0 +1,54 @@
+# Review Slices Codex Skill
+
+`review-slices` builds a syntax-highlighted HTML review map from a local Git diff, GitHub pull request, or fetched review ref. It groups change blocks by behavior instead of file order, keeps related tests with the behavior they verify, validates coverage, and renders a self-contained `review.html`.
+
+## Install
+
+Copy the skill folder into your Codex skills directory:
+
+```bash
+cp -R skills/review-slices ~/.codex/skills/review-slices
+npm install --prefix ~/.codex/skills/review-slices --ignore-scripts
+```
+
+Then use it from Codex with:
+
+```text
+Use $review-slices to group this diff into functional review slices and render the review.
+```
+
+## Repository layout
+
+```text
+skills/review-slices/
+  SKILL.md
+  agents/openai.yaml
+  assets/
+  references/
+  scripts/
+  package.json
+  package-lock.json
+tests/review-slices/
+```
+
+The installable skill lives entirely in `skills/review-slices/`. Tests and repo documentation stay outside the skill folder so Codex only loads the skill payload.
+
+## Runtime behavior
+
+The skill writes temporary artifacts to `./review-slices` inside the repository being reviewed:
+
+- `review-input.json`
+- `review.json`
+- `review.html`
+
+After successful rendering, the cleanup script removes the JSON files and leaves only `review.html`.
+
+## Development
+
+Install the skill dependencies before running tests:
+
+```bash
+npm install --prefix skills/review-slices --ignore-scripts
+npm test
+```
+
