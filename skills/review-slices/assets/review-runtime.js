@@ -42,3 +42,71 @@ for (const checkbox of document.querySelectorAll('[data-review]')) {
 }
 
 updateAllSliceNavigation();
+
+function commentStorageKey(commentKey) {
+  return `review-slices:${reviewId}:comment:${commentKey}`;
+}
+
+function applyCommentState(line, comment) {
+  const hasComment = comment.trim().length > 0;
+  const trigger = line.querySelector('[data-comment-trigger]');
+  const preview = line.querySelector('[data-comment-preview]');
+  const input = line.querySelector('[data-comment-input]');
+  const panel = line.querySelector('[data-comment-panel]');
+
+  line.classList.toggle('has-comment', hasComment);
+
+  if (trigger) {
+    trigger.textContent = hasComment ? '💬' : '+';
+    trigger.setAttribute('aria-label', hasComment ? 'Edit comment' : 'Add comment');
+  }
+
+  if (preview) {
+    preview.textContent = comment;
+    preview.hidden = !hasComment;
+  }
+
+  if (input) input.value = comment;
+  if (panel) panel.hidden = true;
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+for (const line of document.querySelectorAll('[data-comment-line]')) {
+  const commentKey = line.dataset.commentKey;
+  if (!commentKey) continue;
+
+  const key = commentStorageKey(commentKey);
+  const trigger = line.querySelector('[data-comment-trigger]');
+  const panel = line.querySelector('[data-comment-panel]');
+  const input = line.querySelector('[data-comment-input]');
+  const save = line.querySelector('[data-comment-save]');
+  const remove = line.querySelector('[data-comment-delete]');
+  const storedComment = localStorage.getItem(key) || '';
+
+  applyCommentState(line, storedComment);
+
+  if (trigger && panel) {
+    trigger.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      trigger.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      if (!panel.hidden && input) input.focus?.();
+    });
+  }
+
+  if (save && input) {
+    save.addEventListener('click', () => {
+      const comment = input.value.trim();
+      if (comment) localStorage.setItem(key, comment);
+      else localStorage.removeItem(key);
+      applyCommentState(line, comment);
+    });
+  }
+
+  if (remove && input) {
+    remove.addEventListener('click', () => {
+      localStorage.removeItem(key);
+      input.value = '';
+      applyCommentState(line, '');
+    });
+  }
+}

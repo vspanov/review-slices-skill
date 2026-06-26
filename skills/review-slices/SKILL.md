@@ -28,6 +28,8 @@ Group change blocks by behavior, not by file. Keep every change block visible.
 10. Clean up generated JSON with `node "$SKILL_DIR/scripts/cleanup-review.mjs" "$REVIEW_DIR"` after the HTML has rendered successfully.
 11. Return `$REVIEW_DIR/review.html`. Done means the HTML exists, coverage matched, generated JSON is gone, and the response summarizes slice names, uncertain connections, orphan count, and coverage totals.
 
+The returned HTML supports local reviewer state: reviewed checkboxes and per-line comments are stored in browser `localStorage` under the rendered diff's review id.
+
 For GitLab merge requests, first fetch the MR head to a local ref, then use the fetched-ref branch above. Example ref shape: `refs/remotes/origin/merge-requests/<id>/head`.
 
 ## Grouping Rules

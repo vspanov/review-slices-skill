@@ -103,7 +103,7 @@ function splitHunk(hunk) {
   return { old, newer };
 }
 
-async function renderLines(lines, language) {
+async function renderLines(lines, language, context) {
   const code = lines.map(line => line.content).join('\n') || ' ';
   let result;
   try {
@@ -114,7 +114,14 @@ async function renderLines(lines, language) {
   return lines.map((line, index) => {
     const tokens = result.tokens[index] || [];
     const source = tokens.map(token => `<span style="color:${escapeHtml(token.color || 'inherit')}">${escapeHtml(token.content)}</span>`).join('');
-    return `<div class="code-line ${line.kind}"><span class="ln">${line.number}</span><span class="src">${source || ' '}</span></div>`;
+    const commentKey = `${context.hunkId}:${context.side}:${line.number}`;
+    const commentLocation = `${context.file}:${line.number} ${context.side}`;
+    return `<div class="code-line ${line.kind}" data-comment-line data-comment-key="${escapeHtml(commentKey)}">
+      <span class="comment-cell"><button type="button" class="comment-button" data-comment-trigger aria-expanded="false" aria-label="Add comment to ${escapeHtml(commentLocation)}">+</button></span>
+      <span class="ln">${line.number}</span><span class="src">${source || ' '}</span>
+      <div class="comment-preview" data-comment-preview hidden></div>
+      <div class="comment-panel" data-comment-panel hidden><textarea data-comment-input aria-label="Comment for ${escapeHtml(commentLocation)}"></textarea><div class="comment-actions"><button type="button" data-comment-save>Save comment</button><button type="button" data-comment-delete>Delete</button></div></div>
+    </div>`;
   }).join('');
 }
 
@@ -129,7 +136,7 @@ async function renderHunk(item, sectionId) {
   return `<article class="item" id="${escapeHtml(sectionId)}-${escapeHtml(item.hunkId)}" aria-expanded="true">
     <div class="item-head"><div class="item-title"><strong>${escapeHtml(item.symbol || hunk.heading || item.hunkId)}</strong><div class="meta">${escapeHtml(hunk.file)} · ${escapeHtml(item.role || 'change')} · ${escapeHtml(item.hunkId)}${escapeHtml(kind)}</div></div><label class="review-toggle"><input type="checkbox" data-review="${escapeHtml(item.hunkId)}"><span data-review-state>Mark reviewed</span></label></div>
     ${whyHtml}
-    <div class="diff"><div class="pane"><div class="pane-title">Before</div>${await renderLines(sides.old, language)}</div><div class="pane"><div class="pane-title">After</div>${await renderLines(sides.newer, language)}</div></div>
+    <div class="diff"><div class="pane"><div class="pane-title">Before</div>${await renderLines(sides.old, language, { hunkId: item.hunkId, file: hunk.file, side: 'before' })}</div><div class="pane"><div class="pane-title">After</div>${await renderLines(sides.newer, language, { hunkId: item.hunkId, file: hunk.file, side: 'after' })}</div></div>
   </article>`;
 }
 

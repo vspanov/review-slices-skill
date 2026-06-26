@@ -83,6 +83,9 @@ const html = readFileSync(outputPath, 'utf8');
 if (!html.includes('Coverage checked') || !html.includes('+3') || !html.includes('-2')) {
   throw new Error('Expected rendered HTML to include coverage stats.');
 }
+if (!html.includes('data-comment-line') || !html.includes('data-comment-key="H001:after:1"') || !html.includes('Save comment')) {
+  throw new Error('Expected rendered HTML to include per-line comment controls.');
+}
 
 const partial = run('node', [renderer, inputPath, partialReviewPath, join(dir, 'partial.html')]);
 if (partial.ok || !partial.stderr.includes('review is missing hunks: H002')) {
