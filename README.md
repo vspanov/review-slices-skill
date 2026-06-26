@@ -4,6 +4,36 @@
 
 The generated HTML is interactive: reviewed items collapse, completed slices turn green, and reviewer comments can be attached to individual diff lines. That local state is stored by the browser for the rendered review.
 
+## Example output
+
+![Review Slices example](docs/assets/review-slices-example.png)
+
+The generated review groups PR changes by behavior instead of file order. The sidebar shows slice counts and coverage totals; each change block can be marked reviewed, collapsed, and commented on locally.
+
+## Workflow
+
+```text
+Git diff / PR
+   ↓
+collect-diff.mjs
+   ↓
+review-input.json        ← raw changed hunks/change blocks
+   ↓
+AI agent reads this + codebase context
+   ↓
+review.json              ← AI-made grouping into slices
+   ↓
+validate-review.mjs      ← checks every hunk is included exactly once
+   ↓
+render-review.mjs
+   ↓
+review.html              ← self-contained HTML with CSS + JS + rendered code inline
+   ↓
+cleanup-review.mjs       ← removes review-input.json + review.json
+```
+
+AI is only used for the judgment-heavy step: reading the PR or diff with the relevant codebase context and writing the `review.json` slice map. Collection, validation, syntax highlighting, HTML rendering, local review state, comments, and cleanup are handled by scripts, so repeated renders and UI interactions are token-efficient.
+
 ## Install
 
 This is an agent skill, not a Codex-only skill. Any AI agent/runtime that can read the `SKILL.md` instructions and run the bundled Node scripts can use it.
