@@ -103,17 +103,26 @@ function splitHunk(hunk) {
   return { old, newer };
 }
 
+async function tokenizedLines(code, language, theme) {
+  try {
+    return await codeToTokens(code, { lang: language, theme });
+  } catch {
+    return await codeToTokens(code, { lang: 'text', theme });
+  }
+}
+
+function renderTokens(tokens, className) {
+  return tokens.map(token => `<span class="${className}" style="color:${escapeHtml(token.color || 'inherit')}">${escapeHtml(token.content)}</span>`).join('');
+}
+
 async function renderLines(lines, language, context) {
   const code = lines.map(line => line.content).join('\n') || ' ';
-  let result;
-  try {
-    result = await codeToTokens(code, { lang: language, theme: 'github-dark' });
-  } catch {
-    result = await codeToTokens(code, { lang: 'text', theme: 'github-dark' });
-  }
+  const darkResult = await tokenizedLines(code, language, 'github-dark');
+  const lightResult = await tokenizedLines(code, language, 'github-light');
   return lines.map((line, index) => {
-    const tokens = result.tokens[index] || [];
-    const source = tokens.map(token => `<span style="color:${escapeHtml(token.color || 'inherit')}">${escapeHtml(token.content)}</span>`).join('');
+    const darkSource = renderTokens(darkResult.tokens[index] || [], 'token-dark');
+    const lightSource = renderTokens(lightResult.tokens[index] || [], 'token-light');
+    const source = `${darkSource}${lightSource}`;
     const commentKey = `${context.hunkId}:${context.side}:${line.number}`;
     const commentLocation = `${context.file}:${line.number} ${context.side}`;
     return `<div class="code-line ${line.kind}" data-comment-line data-comment-key="${escapeHtml(commentKey)}">

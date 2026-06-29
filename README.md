@@ -2,7 +2,7 @@
 
 `review-slices` builds a syntax-highlighted HTML review map from a local Git diff, GitHub pull request, or fetched review ref. It groups change blocks by behavior instead of file order, keeps related tests with the behavior they verify, validates coverage, and renders a self-contained `review.html`.
 
-The generated HTML is interactive: reviewed items collapse, completed slices turn green, and reviewer comments can be attached to individual diff lines. That local state is stored by the browser for the rendered review.
+The generated HTML is interactive: reviewed items collapse, completed slices turn green, reviewer comments can be attached to individual diff lines, and a top-right toggle switches between dark and GitHub-style light themes. That local state is stored by the browser for the rendered review.
 
 ## Example output
 

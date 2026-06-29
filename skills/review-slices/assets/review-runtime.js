@@ -29,6 +29,29 @@ function updateAllSliceNavigation() {
 
 const reviewId = document.body.dataset.reviewId;
 
+const themeToggle = document.querySelector?.('[data-theme-toggle]');
+const themeKey = `review-slices:${reviewId}:theme`;
+
+function applyTheme(theme) {
+  const light = theme === 'light';
+  document.body.classList?.toggle('theme-light', light);
+
+  if (themeToggle) {
+    themeToggle.textContent = light ? 'Dark theme' : 'Light theme';
+    themeToggle.setAttribute('aria-pressed', light ? 'true' : 'false');
+  }
+}
+
+applyTheme(localStorage.getItem(themeKey) === 'light' ? 'light' : 'dark');
+
+if (themeToggle) {
+  themeToggle.addEventListener('click', () => {
+    const nextTheme = document.body.classList.contains?.('theme-light') ? 'dark' : 'light';
+    localStorage.setItem(themeKey, nextTheme);
+    applyTheme(nextTheme);
+  });
+}
+
 for (const checkbox of document.querySelectorAll('[data-review]')) {
   const key = `review-slices:${reviewId}:${checkbox.dataset.review}`;
   checkbox.checked = localStorage.getItem(key) === '1';

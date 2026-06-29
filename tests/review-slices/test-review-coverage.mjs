@@ -86,6 +86,12 @@ if (!html.includes('Coverage checked') || !html.includes('+3') || !html.includes
 if (!html.includes('data-comment-line') || !html.includes('data-comment-key="H001:after:1"') || !html.includes('Save comment')) {
   throw new Error('Expected rendered HTML to include per-line comment controls.');
 }
+if (!html.includes('data-theme-toggle') || !html.includes('Light theme')) {
+  throw new Error('Expected rendered HTML to include a theme toggle.');
+}
+if (!html.includes('token-dark') || !html.includes('token-light')) {
+  throw new Error('Expected rendered HTML to include dark and light syntax token colors.');
+}
 
 const partial = run('node', [renderer, inputPath, partialReviewPath, join(dir, 'partial.html')]);
 if (partial.ok || !partial.stderr.includes('review is missing hunks: H002')) {
