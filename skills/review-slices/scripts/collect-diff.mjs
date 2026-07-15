@@ -4,6 +4,19 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
+const defaultIgnoredPathPatterns = [
+  /(^|\/)composer\.lock$/i,
+  /(^|\/)package-lock\.json$/i,
+  /(^|\/)pnpm-lock\.yaml$/i,
+  /(^|\/)yarn\.lock$/i,
+  /(^|\/)bun\.lockb$/i,
+  /(^|\/)bun\.lock$/i,
+  /(^|\/)Pipfile\.lock$/i,
+  /(^|\/)poetry\.lock$/i,
+  /(^|\/)Cargo\.lock$/i,
+  /(^|\/)Gemfile\.lock$/i
+];
+
 function fail(message) {
   console.error(`review-slices: ${message}`);
   process.exit(1);
@@ -40,8 +53,18 @@ function classifyPath(filePath = '') {
   return 'source';
 }
 
+function normalizedPath(filePath = '') {
+  return filePath.replaceAll('\\', '/');
+}
+
+function isIgnoredPath(filePath = '') {
+  const path = normalizedPath(filePath);
+  return defaultIgnoredPathPatterns.some(pattern => pattern.test(path));
+}
+
 function parsePatch(patch) {
   const files = [];
+  const ignoredFiles = [];
   const rawHunks = [];
   let file = null;
   let hunk = null;
@@ -54,6 +77,10 @@ function parsePatch(patch) {
       continue;
     }
     if (!file) continue;
+    if (line.startsWith('Binary files ') || line.startsWith('GIT binary patch')) {
+      file.binary = true;
+      continue;
+    }
     if (line.startsWith('rename from ')) {
       file.oldPath = line.slice(12);
       file.status = 'renamed';
@@ -77,8 +104,14 @@ function parsePatch(patch) {
     }
     const match = line.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/);
     if (match) {
+      const hunkFile = file.newPath || file.oldPath;
+      if (isIgnoredPath(hunkFile)) {
+        file.ignored = true;
+        hunk = null;
+        continue;
+      }
       hunk = {
-        file: file.newPath || file.oldPath,
+        file: hunkFile,
         oldStart: Number(match[1]),
         oldCount: Number(match[2] || 1),
         newStart: Number(match[3]),
@@ -92,6 +125,17 @@ function parsePatch(patch) {
     if (hunk && (/^[ +\\-]/).test(line)) hunk.lines.push(line);
   }
   if (file) files.push(file);
+
+  for (const changedFile of files) {
+    const filePath = changedFile.newPath || changedFile.oldPath;
+    if (!filePath) continue;
+    if (changedFile.binary || isIgnoredPath(filePath)) {
+      ignoredFiles.push({
+        path: filePath,
+        reason: changedFile.binary ? 'binary diff' : 'generated dependency lockfile'
+      });
+    }
+  }
 
   // Git may merge unrelated nearby edits into one hunk. Split each hunk into
   // contiguous change blocks so the reviewer can group methods independently.
@@ -130,9 +174,9 @@ function parsePatch(patch) {
     }
     flush();
   }
-  const filteredFiles = files.filter(item => item.oldPath || item.newPath);
+  const filteredFiles = files.filter(item => (item.oldPath || item.newPath) && !item.binary && !isIgnoredPath(item.newPath || item.oldPath));
   for (const changedFile of filteredFiles) changedFile.hunkIds = hunks.filter(hunkItem => hunkItem.file === (changedFile.newPath || changedFile.oldPath)).map(hunkItem => hunkItem.id);
-  return { files: filteredFiles, hunks };
+  return { files: filteredFiles, hunks, ignoredFiles };
 }
 
 const args = argumentsFrom(process.argv.slice(2));
@@ -168,4 +212,5 @@ const parsed = parsePatch(patch);
 if (parsed.hunks.length === 0) fail('no textual diff hunks found');
 mkdirSync(dirname(output), { recursive: true });
 writeFileSync(output, `${JSON.stringify({ version: 1, source, ...parsed }, null, 2)}\n`);
-console.log(`Collected ${parsed.hunks.length} hunks across ${parsed.files.length} files into ${output}`);
+const ignoredMessage = parsed.ignoredFiles.length ? `; ignored ${parsed.ignoredFiles.length} generated/binary files` : '';
+console.log(`Collected ${parsed.hunks.length} hunks across ${parsed.files.length} files into ${output}${ignoredMessage}`);

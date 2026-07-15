@@ -10,8 +10,8 @@ if (!reviewDirArg) {
 }
 
 const reviewDir = resolve(reviewDirArg);
-if (basename(reviewDir) !== 'review-slices') {
-  console.error(`review-slices: refusing to clean ${reviewDir}; expected a directory named review-slices`);
+if (!/^review-slices(?:-|$)/.test(basename(reviewDir))) {
+  console.error(`review-slices: refusing to clean ${reviewDir}; expected a directory named review-slices or review-slices-*`);
   process.exit(1);
 }
 

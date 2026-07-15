@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/review-slices/test-review-artifact-dir.mjs && node tests/review-slices/test-review-cleanup.mjs && node tests/review-slices/test-review-comments.mjs && node tests/review-slices/test-review-coverage.mjs && node tests/review-slices/test-review-descriptions.mjs && node tests/review-slices/test-review-head-ref.mjs && node tests/review-slices/test-review-runtime.mjs && node tests/review-slices/test-review-test-grouping.mjs && node tests/review-slices/test-review-theme.mjs"
+    "test": "node tests/review-slices/test-review-artifact-dir.mjs && node tests/review-slices/test-review-cleanup.mjs && node tests/review-slices/test-review-comments.mjs && node tests/review-slices/test-review-coverage.mjs && node tests/review-slices/test-review-descriptions.mjs && node tests/review-slices/test-review-head-ref.mjs && node tests/review-slices/test-review-ignore-generated.mjs && node tests/review-slices/test-review-runtime.mjs && node tests/review-slices/test-review-test-grouping.mjs && node tests/review-slices/test-review-theme.mjs"
   }
 }

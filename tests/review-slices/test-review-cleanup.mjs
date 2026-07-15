@@ -16,8 +16,7 @@ function run(args) {
 }
 
 const parent = mkdtempSync(join(tmpdir(), 'review-slices-cleanup-'));
-const reviewDir = join(parent, 'review-slices');
-mkdirSync(reviewDir);
+const reviewDir = mkdtempSync(join(parent, 'review-slices-'));
 
 const inputPath = join(reviewDir, 'review-input.json');
 const reviewPath = join(reviewDir, 'review.json');

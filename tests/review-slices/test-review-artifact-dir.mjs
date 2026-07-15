@@ -19,7 +19,7 @@ function writeJson(path, value) {
 
 const parent = mkdtempSync(join(tmpdir(), 'review-slices-artifacts-'));
 const repo = join(parent, 'repo');
-const reviewDir = join(repo, 'review-slices');
+const reviewDir = mkdtempSync(join(parent, 'review-slices-'));
 run('git', ['init', repo]);
 run('git', ['config', 'user.email', 'review-slices@example.test'], { cwd: repo });
 run('git', ['config', 'user.name', 'Review Slices'], { cwd: repo });
@@ -34,6 +34,9 @@ const inputPath = join(reviewDir, 'review-input.json');
 const collectOutput = run('node', [collect, '--base', 'main', '--output', inputPath], { cwd: repo });
 if (!collectOutput.includes('Collected 1 hunks') || !existsSync(inputPath)) {
   throw new Error(`Expected collect-diff to create ${inputPath}, got: ${collectOutput}`);
+}
+if (existsSync(join(repo, 'review-slices'))) {
+  throw new Error('Expected review artifacts to stay outside the reviewed repository.');
 }
 
 const input = JSON.parse(readFileSync(inputPath, 'utf8'));

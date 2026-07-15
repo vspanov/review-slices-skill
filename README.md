@@ -17,7 +17,7 @@ Git diff / PR
    ↓
 collect-diff.mjs
    ↓
-review-input.json        ← raw changed hunks/change blocks
+review-input.json        ← raw changed hunks/change blocks, excluding generated/binary noise
    ↓
 AI agent reads this + codebase context
    ↓
@@ -32,7 +32,7 @@ review.html              ← self-contained HTML with CSS + JS + rendered code i
 cleanup-review.mjs       ← removes review-input.json + review.json
 ```
 
-AI is only used for the judgment-heavy step: reading the PR or diff with the relevant codebase context and writing the `review.json` slice map. Collection, validation, syntax highlighting, HTML rendering, local review state, comments, and cleanup are handled by scripts, so repeated renders and UI interactions are token-efficient.
+AI is only used for the judgment-heavy step: reading the PR or diff with the relevant codebase context and writing the `review.json` slice map. Collection, generated lockfile/binary filtering, validation, syntax highlighting, HTML rendering, local review state, comments, and cleanup are handled by scripts, so repeated renders and UI interactions are token-efficient.
 
 ## Install
 
@@ -69,13 +69,13 @@ The installable skill lives entirely in `skills/review-slices/`. Tests and repo 
 
 ## Runtime behavior
 
-The skill writes temporary artifacts to `./review-slices` inside the repository being reviewed:
+The skill writes temporary artifacts to a `review-slices-*` directory under the system temp directory, outside the repository being reviewed:
 
 - `review-input.json`
 - `review.json`
 - `review.html`
 
-After successful rendering, the cleanup script removes the JSON files and leaves only `review.html`.
+After successful rendering, the cleanup script removes the JSON files and leaves only `review.html`. This keeps the reviewed repository clean without requiring a `.gitignore` entry. Generated dependency lockfiles such as `composer.lock` and binary diffs are ignored by default so they do not dominate the slice map.
 
 ## Development
 
