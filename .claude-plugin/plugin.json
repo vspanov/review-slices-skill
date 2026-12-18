@@ -4,7 +4,7 @@
     "name": "Marcel-Wil",
     "url": "https://github.com/Marcel-Wil/review-slices-skill"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Group Git changes by behavior, keep related tests together and render a self-contained HTML review.",
   "homepage": "https://github.com/vspanov/review-slices-skill",
   "repository": "https://github.com/vspanov/review-slices-skill"

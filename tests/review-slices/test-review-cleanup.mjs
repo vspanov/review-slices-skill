@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { scriptPath } from './helpers.mjs';
 
-const cleanup = new URL('../../skills/review-slices/scripts/cleanup-review.mjs', import.meta.url).pathname;
+const cleanup = scriptPath('cleanup-review.mjs');
 
 function run(args) {
   try {
@@ -16,7 +17,7 @@ function run(args) {
 }
 
 const parent = mkdtempSync(join(tmpdir(), 'review-slices-cleanup-'));
-const reviewDir = mkdtempSync(join(parent, 'review-slices-'));
+const reviewDir = mkdtempSync(join(parent, 'review-slices-отчёт '));
 
 const inputPath = join(reviewDir, 'review-input.json');
 const reviewPath = join(reviewDir, 'review.json');
@@ -25,12 +26,17 @@ writeFileSync(inputPath, '{}\n');
 writeFileSync(reviewPath, '{}\n');
 writeFileSync(htmlPath, '<!doctype html>\n');
 
+const otherPath = join(reviewDir, 'notes.json');
+writeFileSync(otherPath, '{}\n');
+
 const cleaned = run([reviewDir]);
 if (!cleaned.ok || !cleaned.stdout.includes('Removed generated JSON')) {
   throw new Error(`Expected cleanup to succeed, got stdout=${cleaned.stdout} stderr=${cleaned.stderr}`);
 }
 if (existsSync(inputPath) || existsSync(reviewPath)) throw new Error('Generated JSON files were not removed.');
 if (!existsSync(htmlPath)) throw new Error('review.html should not be removed.');
+
+if (!existsSync(otherPath)) throw new Error('Unrelated JSON should not be removed.');
 
 const unsafeDir = join(parent, 'not-review-slices');
 mkdirSync(unsafeDir);
