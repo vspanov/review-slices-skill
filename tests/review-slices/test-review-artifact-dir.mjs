@@ -4,10 +4,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { initTestRepo, scriptPath } from './helpers.mjs';
 
-const collect = new URL('../../skills/review-slices/scripts/collect-diff.mjs', import.meta.url).pathname;
-const render = new URL('../../skills/review-slices/scripts/render-review.mjs', import.meta.url).pathname;
-const cleanup = new URL('../../skills/review-slices/scripts/cleanup-review.mjs', import.meta.url).pathname;
+const collect = scriptPath('collect-diff.mjs');
+const render = scriptPath('render-review.mjs');
+const cleanup = scriptPath('cleanup-review.mjs');
 
 function run(command, args, options = {}) {
   return execFileSync(command, args, { encoding: 'utf8', stdio: 'pipe', ...options });
@@ -20,14 +21,10 @@ function writeJson(path, value) {
 const parent = mkdtempSync(join(tmpdir(), 'review-slices-artifacts-'));
 const repo = join(parent, 'repo');
 const reviewDir = mkdtempSync(join(parent, 'review-slices-'));
-run('git', ['init', repo]);
-run('git', ['config', 'user.email', 'review-slices@example.test'], { cwd: repo });
-run('git', ['config', 'user.name', 'Review Slices'], { cwd: repo });
-run('git', ['config', 'commit.gpgsign', 'false'], { cwd: repo });
+initTestRepo(repo);
 writeFileSync(join(repo, 'example.txt'), 'old\n');
 run('git', ['add', 'example.txt'], { cwd: repo });
 run('git', ['commit', '-m', 'initial'], { cwd: repo });
-run('git', ['branch', '-M', 'main'], { cwd: repo });
 writeFileSync(join(repo, 'example.txt'), 'new\n');
 
 const inputPath = join(reviewDir, 'review-input.json');

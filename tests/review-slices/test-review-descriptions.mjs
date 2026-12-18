@@ -4,9 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { scriptPath } from './helpers.mjs';
 
-const validator = new URL('../../skills/review-slices/scripts/validate-review.mjs', import.meta.url).pathname;
-const renderer = new URL('../../skills/review-slices/scripts/render-review.mjs', import.meta.url).pathname;
+const validator = scriptPath('validate-review.mjs');
+const renderer = scriptPath('render-review.mjs');
 
 function writeJson(path, value) {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);

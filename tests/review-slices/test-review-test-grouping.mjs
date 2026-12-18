@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { scriptPath } from './helpers.mjs';
 
-const validator = new URL('../../skills/review-slices/scripts/validate-review.mjs', import.meta.url).pathname;
+const validator = scriptPath('validate-review.mjs');
 
 function runCase(name, input, review) {
   const dir = mkdtempSync(join(tmpdir(), `review-slices-${name}-`));

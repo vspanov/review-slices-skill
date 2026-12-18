@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { existsSync, unlinkSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { basename, relative, resolve } from 'node:path';
 
 const [reviewDirArg] = process.argv.slice(2);
 if (!reviewDirArg) {
@@ -20,7 +20,7 @@ const removed = [];
 
 for (const filename of generatedFiles) {
   const path = resolve(reviewDir, filename);
-  if (!path.startsWith(`${reviewDir}/`)) {
+  if (relative(reviewDir, path) !== filename) {
     console.error(`review-slices: refusing suspicious cleanup path ${path}`);
     process.exit(1);
   }
