@@ -1,5 +1,7 @@
 # Review Slices Agent Skill
 
+[Русская версия](README.ru.md)
+
 `review-slices` builds a syntax-highlighted HTML review map from a local Git diff, GitHub pull request, or fetched review ref. It groups change blocks by behavior instead of file order, keeps related tests with the behavior they verify, validates coverage, and renders a self-contained `review.html`.
 
 The generated HTML is interactive: reviewed items collapse, completed slices turn green, reviewer comments can be attached to individual diff lines, and a top-right toggle switches between dark and GitHub-style light themes. That local state is stored by the browser for the rendered review.
@@ -35,6 +37,28 @@ cleanup-review.mjs       ← removes review-input.json + review.json
 AI is only used for the judgment-heavy step: reading the PR or diff with the relevant codebase context and writing the `review.json` slice map. Collection, generated lockfile/binary filtering, validation, syntax highlighting, HTML rendering, local review state, comments, and cleanup are handled by scripts, so repeated renders and UI interactions are token-efficient.
 
 ## Install
+
+This fork of [Marcel-Wil/review-slices-skill](https://github.com/Marcel-Wil/review-slices-skill) includes a marketplace for Codex and Claude Code. Choose one installation method per client. Git, Node.js and npm are required.
+
+### Codex plugin
+
+```sh
+codex plugin marketplace add vspanov/review-slices-skill
+codex plugin add review-slices@vspanov-review-slices
+```
+
+### Claude Code plugin
+
+Run these commands in Claude Code.
+
+```text
+/plugin marketplace add vspanov/review-slices-skill
+/plugin install review-slices@vspanov-review-slices
+```
+
+Start a new session and ask the agent to use Review Slices on your diff. The first render may require approval to install Shiki in the installed skill directory.
+
+### Standalone skill
 
 This is an agent skill, not a Codex-only skill. Any AI agent/runtime that can read the `SKILL.md` instructions and run the bundled Node scripts can use it.
 

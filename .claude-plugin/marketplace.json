@@ -1,0 +1,16 @@
+{
+  "name": "vspanov-review-slices",
+  "metadata": {
+    "description": "Review Git changes in a local HTML document grouped by behavior."
+  },
+  "owner": {
+    "name": "vspanov"
+  },
+  "plugins": [
+    {
+      "name": "review-slices",
+      "source": "./",
+      "description": "Group Git changes by behavior, keep related tests together and render a self-contained HTML review."
+    }
+  ]
+}

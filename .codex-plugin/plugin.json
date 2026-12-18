@@ -1,0 +1,15 @@
+{
+  "name": "review-slices",
+  "version": "0.1.0",
+  "description": "Group Git changes by behavior, keep related tests together and render a self-contained HTML review.",
+  "homepage": "https://github.com/vspanov/review-slices-skill",
+  "repository": "https://github.com/vspanov/review-slices-skill",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Review Slices",
+    "shortDescription": "Review Git changes by behavior with related tests.",
+    "defaultPrompt": [
+      "Group this diff by behavior and generate a local HTML review."
+    ]
+  }
+}
